@@ -1,0 +1,98 @@
+job 18763 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+## n=1000 B=2048 rounds 201 conflicts 318965 learned 187325
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.102    0.102   30.187   30.187 /home/pswoboda/repo/neural_sat/nsat/solver.py:33(solve)
+      200    0.001    0.000   14.340    0.072 /home/pswoboda/repo/neural_sat/nsat/engine.py:230(backjump)
+      200    0.018    0.000   14.339    0.072 /home/pswoboda/repo/neural_sat/nsat/engine.py:562(_backjump_cuda)
+      200   14.283    0.071   14.283    0.071 {built-in method nsat_cuda_sm89_cc3d8fe7d3.backjump}
+      201    0.002    0.000   13.171    0.066 /home/pswoboda/repo/neural_sat/nsat/engine.py:154(propagate)
+      201    0.050    0.000   13.169    0.066 /home/pswoboda/repo/neural_sat/nsat/engine.py:481(_propagate_cuda)
+      201   12.859    0.064   12.859    0.064 {built-in method nsat_cuda_sm89_cc3d8fe7d3.propagate}
+        1    0.000    0.000    0.590    0.590 /home/pswoboda/repo/neural_sat/nsat/solver.py:26(make_engine)
+        1    0.000    0.000    0.562    0.562 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:33(__init__)
+      201    0.022    0.000    0.488    0.002 /home/pswoboda/repo/neural_sat/nsat/decide.py:61(decide)
+      200    0.001    0.000    0.358    0.002 /home/pswoboda/repo/neural_sat/nsat/engine.py:264(add_clauses)
+      200    0.018    0.000    0.357    0.002 /home/pswoboda/repo/neural_sat/nsat/engine.py:590(_add_clauses_cuda)
+      200    0.001    0.000    0.327    0.002 /home/pswoboda/repo/neural_sat/nsat/engine.py:291(analyze)
+      200    0.020    0.000    0.326    0.002 /home/pswoboda/repo/neural_sat/nsat/engine.py:616(_analyze_cuda)
+        1    0.084    0.084    0.321    0.321 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:138(add)
+      201    0.192    0.001    0.303    0.002 /home/pswoboda/repo/neural_sat/nsat/engine.py:214(decide)
+      200    0.069    0.000    0.298    0.001 /home/pswoboda/repo/neural_sat/nsat/decide.py:95(on_learned)
+     2653    0.173    0.000    0.251    0.000 {built-in method torch.empty}
+      202    0.249    0.001    0.249    0.001 {built-in method nsat_cuda_sm89_cc3d8fe7d3.analyze}
+     1004    0.004    0.000    0.227    0.000 /home/pswoboda/repo/neural_sat/nsat/cuda/__init__.py:22(ext)
+      200    0.007    0.000    0.201    0.001 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:222(add_cuda)
+      200    0.168    0.001    0.168    0.001 {method 'index_put_' of 'torch._C.TensorBase' objects}
+      201    0.070    0.000    0.149    0.001 /home/pswoboda/repo/neural_sat/nsat/decide.py:90(_update_usage)
+     98/3    0.001    0.000    0.120    0.040 {built-in method builtins.exec}
+      200    0.110    0.001    0.110    0.001 {built-in method nsat_cuda_sm89_cc3d8fe7d3.add_prepare}
+        1    0.000    0.000    0.107    0.107 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:133(_hash)
+        1    0.024    0.024    0.098    0.098 /home/pswoboda/repo/neural_sat/nsat/decide.py:34(__init__)
+      201    0.049    0.000    0.094    0.000 /home/pswoboda/repo/neural_sat/nsat/decide.py:54(polarity)
+
+
+## n=1000 B=256 rounds 1421 conflicts 290390 learned 171107
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.712    0.712   30.014   30.014 /home/pswoboda/repo/neural_sat/nsat/solver.py:33(solve)
+     1421    0.011    0.000   10.094    0.007 /home/pswoboda/repo/neural_sat/nsat/engine.py:154(propagate)
+     1421    0.355    0.000   10.083    0.007 /home/pswoboda/repo/neural_sat/nsat/engine.py:481(_propagate_cuda)
+     1421    9.018    0.006    9.018    0.006 {built-in method nsat_cuda_sm89_cc3d8fe7d3.propagate}
+     1420    0.007    0.000    8.166    0.006 /home/pswoboda/repo/neural_sat/nsat/engine.py:230(backjump)
+     1420    0.128    0.000    8.159    0.006 /home/pswoboda/repo/neural_sat/nsat/engine.py:562(_backjump_cuda)
+     1420    7.767    0.005    7.767    0.005 {built-in method nsat_cuda_sm89_cc3d8fe7d3.backjump}
+     1421    0.143    0.000    2.914    0.002 /home/pswoboda/repo/neural_sat/nsat/decide.py:61(decide)
+     1421    1.271    0.001    2.040    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:214(decide)
+     1420    0.504    0.000    1.839    0.001 /home/pswoboda/repo/neural_sat/nsat/decide.py:95(on_learned)
+     1420    0.009    0.000    1.609    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:291(analyze)
+     1420    0.138    0.000    1.600    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:616(_analyze_cuda)
+     1420    0.009    0.000    1.226    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:264(add_clauses)
+     1420    0.124    0.000    1.218    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:590(_add_clauses_cuda)
+     1421    1.057    0.001    1.057    0.001 {built-in method nsat_cuda_sm89_cc3d8fe7d3.analyze}
+     1420    0.911    0.001    0.911    0.001 {method 'index_put_' of 'torch._C.TensorBase' objects}
+     1421    0.462    0.000    0.872    0.001 /home/pswoboda/repo/neural_sat/nsat/decide.py:90(_update_usage)
+     1420    0.040    0.000    0.798    0.001 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:222(add_cuda)
+     1421    0.339    0.000    0.656    0.000 /home/pswoboda/repo/neural_sat/nsat/decide.py:54(polarity)
+        1    0.000    0.000    0.577    0.577 /home/pswoboda/repo/neural_sat/nsat/solver.py:26(make_engine)
+     1421    0.432    0.000    0.558    0.000 /home/pswoboda/repo/neural_sat/nsat/engine.py:112(_assign)
+        1    0.000    0.000    0.550    0.550 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:33(__init__)
+     1421    0.397    0.000    0.544    0.000 /home/pswoboda/repo/neural_sat/nsat/decide.py:49(scores)
+    14206    0.528    0.000    0.528    0.000 {method 'clone' of 'torch._C.TensorBase' objects}
+     7103    0.027    0.000    0.488    0.000 /home/pswoboda/repo/neural_sat/nsat/cuda/__init__.py:22(ext)
+     4264    0.400    0.000    0.400    0.000 {method 'nonzero' of 'torch._C.TensorBase' objects}
+    18521    0.318    0.000    0.380    0.000 {built-in method torch.empty}
+     1456    0.350    0.000    0.350    0.000 {built-in method torch.repeat_interleave}
+
+
+## n=100000 B=1024 rounds 576 conflicts 64149 learned 46321
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.618    0.618   30.125   30.125 /home/pswoboda/repo/neural_sat/nsat/solver.py:33(solve)
+      576    1.768    0.003   13.267    0.023 /home/pswoboda/repo/neural_sat/nsat/decide.py:61(decide)
+      576    0.004    0.000    7.245    0.013 /home/pswoboda/repo/neural_sat/nsat/engine.py:154(propagate)
+      576    0.145    0.000    7.241    0.013 /home/pswoboda/repo/neural_sat/nsat/engine.py:481(_propagate_cuda)
+      576    5.347    0.009    5.347    0.009 {built-in method nsat_cuda_sm89_cc3d8fe7d3.propagate}
+      576    2.541    0.004    4.756    0.008 /home/pswoboda/repo/neural_sat/nsat/decide.py:49(scores)
+      576    1.414    0.002    3.900    0.007 /home/pswoboda/repo/neural_sat/nsat/decide.py:25(_gumbel_like)
+        1    0.009    0.009    3.861    3.861 /home/pswoboda/repo/neural_sat/nsat/solver.py:26(make_engine)
+        1    0.773    0.773    2.870    2.870 /home/pswoboda/repo/neural_sat/nsat/cnf.py:43(to_internal)
+     1728    2.130    0.001    2.130    0.001 {built-in method torch.log}
+      576    2.086    0.004    2.086    0.004 {built-in method torch.topk}
+     1852    0.007    0.000    1.640    0.001 /home/pswoboda/repo/neural_sat/nsat/cuda/__init__.py:22(ext)
+      576    1.491    0.003    1.491    0.003 {method 'masked_fill' of 'torch._C.TensorBase' objects}
+      318    0.002    0.000    1.388    0.004 /home/pswoboda/repo/neural_sat/nsat/engine.py:230(backjump)
+      318    0.029    0.000    1.386    0.004 /home/pswoboda/repo/neural_sat/nsat/engine.py:562(_backjump_cuda)
+      100    1.378    0.014    1.378    0.014 {method 'read' of '_io.BufferedReader' objects}
+      318    1.298    0.004    1.298    0.004 {built-in method nsat_cuda_sm89_cc3d8fe7d3.backjump}
+   426067    0.575    0.000    1.044    0.000 {built-in method builtins.any}
+      318    0.002    0.000    0.986    0.003 /home/pswoboda/repo/neural_sat/nsat/engine.py:291(analyze)
+      318    0.031    0.000    0.984    0.003 /home/pswoboda/repo/neural_sat/nsat/engine.py:616(_analyze_cuda)
+        1    0.001    0.001    0.965    0.965 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:33(__init__)
+      321    0.869    0.003    0.869    0.003 {built-in method nsat_cuda_sm89_cc3d8fe7d3.analyze}
+      576    0.548    0.001    0.862    0.001 /home/pswoboda/repo/neural_sat/nsat/engine.py:214(decide)
+      318    0.002    0.000    0.844    0.003 /home/pswoboda/repo/neural_sat/nsat/engine.py:264(add_clauses)
+      318    0.028    0.000    0.842    0.003 /home/pswoboda/repo/neural_sat/nsat/engine.py:590(_add_clauses_cuda)
+   426000    0.693    0.000    0.813    0.000 /home/pswoboda/repo/neural_sat/nsat/cnf.py:48(<setcomp>)
+      576    0.698    0.001    0.698    0.001 {method 'clamp_' of 'torch._C.TensorBase' objects}
+      318    0.010    0.000    0.487    0.002 /home/pswoboda/repo/neural_sat/nsat/clausedb.py:222(add_cuda)
+
+

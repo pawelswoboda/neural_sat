@@ -1,0 +1,12 @@
+job 18770 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+== CUDA differential + DB tests
+.....................................................                    [100%]
+53 passed in 231.65s (0:03:51)
+== reference suite, CUDA backend
+.......................................................                  [100%]
+55 passed in 15.51s
+== whole suite, torch backend
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+118 passed, 1 warning in 261.55s (0:04:21)

@@ -1,0 +1,10 @@
+job 18628 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+7 training and 1 validation formulas
+epoch   0  train nll 4.474 acc 0.074  val nll 3.964 acc 0.158  overlap teacher 0.130 student 0.001  (36s)
+epoch   1  train nll 2.973 acc 0.198  val nll 3.347 acc 0.158  overlap teacher 0.130 student 0.017  (33s)
+saved runs/smoke.pt
+7 training and 1 validation formulas
+epoch   0  train nll 4.479 acc 0.073  val nll 4.423 acc 0.158  overlap teacher 0.130 student 0.002  (137s)
+epoch   1  train nll 2.877 acc 0.190  val nll 3.180 acc 0.145  overlap teacher 0.130 student 0.007  (15s)
+saved runs/smoke.pt

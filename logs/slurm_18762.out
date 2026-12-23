@@ -1,0 +1,17 @@
+job 18762 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN   4059   30.00    4.79   2.19   6.69    104880   60861     114991     3496    31605
+   0    250    cuda   256  16 UNKNOWN   1823   30.02    9.50   1.16   2.98    377295  221437     420659    12569   111108
+   0    250    cuda  2048  16 UNKNOWN    234   30.05   13.32   0.22   0.39    384905  224460     429425    12811   109239
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN   3401   30.00    7.31   2.76   5.67     87192   51611     222503     2906    47533
+   0   1000    cuda   256  16 UNKNOWN   1514   30.02   10.97   1.58   2.48    309514  182437     794575    10311   166506
+   0   1000    cuda  2048  16 UNKNOWN    205   30.22   13.58   0.32   0.34    325530  191175     859161    10772   164679
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   4000    cuda    32  16 UNKNOWN   2636   30.00    9.95   3.67   4.36     66473   40603     407440     2216    62695
+   0   4000    cuda   256  16 UNKNOWN   1159   30.00   13.18   2.36   1.90    230863  140245    1437155     7695   212850
+   0   4000    cuda  2048  16 UNKNOWN    186   30.03   13.78   0.50   0.33    264854  162209    1778359     8820   225561
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0 100000    cuda  1024  16 UNKNOWN    724   60.00   27.41   3.07  13.37    171090  115157    5055776     2851   246311
+finished

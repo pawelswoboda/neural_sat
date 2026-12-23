@@ -1,0 +1,9 @@
+job 18766 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+rho per channel: 0.12 0.58 0.94 0.99
+seed 0: 1260000 edges, 3.47 ms per iteration, last change 4.7e-01
+seed 1: 1260000 edges, 3.50 ms per iteration, last change 4.7e-01
+rho per channel: 0.12 0.58 0.94 0.99
+seed 0: 12600000 edges, 45.42 ms per iteration, last change 4.7e-01
+FormulaGNN dim 64 layers 3: 54.7 ms per forward, peak 1.29 GB
+FormulaGNN dim 128 layers 4: 123.6 ms per forward, peak 2.49 GB

@@ -1,0 +1,60 @@
+job 18629 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+7 training and 1 validation formulas
+epoch   0  train nll 4.479 acc 0.073  val nll 4.412 acc 0.158  overlap teacher 0.130 student 0.002  (19s)
+saved runs/smoke.pt
+Thu Dec 17 15:40:35 2026    /tmp/nsat.prof
+
+         3981747 function calls (3898369 primitive calls) in 27.314 seconds
+
+   Ordered by: cumulative time
+   List reduced from 10205 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   4520/1    0.385    0.000   27.336   27.336 {built-in method builtins.exec}
+        1    0.004    0.004   27.336   27.336 scripts/train_imitation.py:1(<module>)
+        2    0.059    0.029   18.950    9.475 scripts/train_imitation.py:71(epoch)
+  4848/12    0.025    0.000    7.821    0.652 <frozen importlib._bootstrap>:1165(_find_and_load)
+  2057/12    0.020    0.000    7.820    0.652 <frozen importlib._bootstrap>:1120(_find_and_load_unlocked)
+  1989/13    0.016    0.000    7.809    0.601 <frozen importlib._bootstrap>:666(_load_unlocked)
+  1919/13    0.009    0.000    7.808    0.601 <frozen importlib._bootstrap_external>:934(exec_module)
+  4506/27    0.005    0.000    7.797    0.289 <frozen importlib._bootstrap>:233(_call_with_frames_removed)
+      127    3.479    0.027    7.219    0.057 /home/pswoboda/repo/neural_sat/scripts/../nsat/decide.py:203(_run)
+      113    0.022    0.000    7.038    0.062 /home/pswoboda/repo/neural_sat/scripts/../nsat/imitate.py:109(imitation_loss)
+      113    0.005    0.000    6.986    0.062 /home/pswoboda/repo/neural_sat/scripts/../nsat/decide.py:195(log_prob)
+   832/93    0.003    0.000    6.536    0.070 {built-in method builtins.__import__}
+ 2441/745    0.009    0.000    6.477    0.009 <frozen importlib._bootstrap>:1207(_handle_fromlist)
+       99    0.001    0.000    5.883    0.059 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_tensor.py:576(backward)
+       99    0.002    0.000    5.881    0.059 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/autograd/__init__.py:253(backward)
+       99    0.002    0.000    5.873    0.059 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/autograd/graph.py:869(_engine_run_backward)
+       99    5.870    0.059    5.870    0.059 {method 'run_backward' of 'torch._C._EngineBase' objects}
+        1    0.005    0.005    4.220    4.220 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/__init__.py:1(<module>)
+      115    0.516    0.004    4.175    0.036 /home/pswoboda/repo/neural_sat/scripts/../nsat/imitate.py:32(load)
+      101    0.000    0.000    3.269    0.032 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_compile.py:42(inner)
+        1    0.000    0.000    3.245    3.245 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/optim/adam.py:35(__init__)
+        1    0.000    0.000    3.245    3.245 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/optim/optimizer.py:377(__init__)
+        1    0.000    0.000    3.240    3.240 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/__init__.py:1(<module>)
+        1    0.000    0.000    3.006    3.006 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/aot_compile.py:1(<module>)
+        1    0.000    0.000    2.988    2.988 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/convert_frame.py:1(<module>)
+        1    0.000    0.000    2.938    2.938 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/symbolic_convert.py:1(<module>)
+     1919    0.045    0.000    1.898    0.001 <frozen importlib._bootstrap_external>:1007(get_code)
+10129/4192    0.024    0.000    1.761    0.000 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1774(_wrapped_call_impl)
+10129/4192    0.039    0.000    1.750    0.000 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1782(_call_impl)
+        1    0.000    0.000    1.724    1.724 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/exc.py:1(<module>)
+        1    0.001    0.001    1.721    1.721 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/utils.py:1(<module>)
+      115    0.091    0.001    1.611    0.014 /home/pswoboda/repo/neural_sat/scripts/../nsat/engine.py:229(backjump)
+      115    0.037    0.000    1.500    0.013 /home/pswoboda/repo/neural_sat/scripts/../nsat/engine.py:552(_backjump_cuda)
+      459    0.002    0.000    1.442    0.003 /home/pswoboda/repo/neural_sat/scripts/../nsat/cuda/__init__.py:17(ext)
+        9    0.000    0.000    1.440    0.160 scripts/train_imitation.py:54(replay)
+        1    0.001    0.001    1.343    1.343 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/fx/experimental/symbolic_shapes.py:1(<module>)
+      121    0.432    0.004    1.343    0.011 /home/pswoboda/repo/neural_sat/scripts/../nsat/clausedb.py:132(add)
+     1919    0.017    0.000    1.311    0.001 <frozen importlib._bootstrap_external>:1127(get_data)
+        1    0.000    0.000    1.251    1.251 /home/pswoboda/.venv/lib/python3.11/site-packages/sympy/__init__.py:1(<module>)
+     1934    1.163    0.001    1.163    0.001 {method 'read' of '_io.BufferedReader' objects}
+        1    0.000    0.000    1.163    1.163 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/_dynamo/trace_rules.py:1(<module>)
+      115    0.156    0.001    1.153    0.010 /home/pswoboda/repo/neural_sat/scripts/../nsat/gnn.py:63(forward)
+        1    0.000    0.000    1.105    1.105 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/utils/cpp_extension.py:1709(load)
+        1    0.000    0.000    1.103    1.103 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/utils/cpp_extension.py:2191(_jit_compile)
+        1    0.000    0.000    1.100    1.100 /home/pswoboda/.venv/lib/python3.11/site-packages/torch/utils/cpp_extension.py:2372(_write_ninja_file_and_build_library)
+
+

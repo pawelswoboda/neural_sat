@@ -1,0 +1,36 @@
+job 18759 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+## heuristic n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN      1  157.09  145.79   0.00   2.08         0       0          0        0        0
+   0    250    cuda   256  16 UNKNOWN   1013   30.00    3.18  10.73   1.65    209183  121958     232509     6972    61714
+   0    250    cuda  2048  16 UNKNOWN    248   30.02   13.11   2.53   0.41    408117  238209     455677    13597   116017
+   0    250    cuda  8192  16     OOM
+## decoder n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN    393   30.03    2.97   3.78  17.52      7436    6056      10635      248     3804
+   0    250    cuda   256  16 UNKNOWN    403   30.03    0.68   3.61  20.65     67559   48837      87309     2249    29220
+   0    250    cuda  2048  16     OOM
+## heuristic n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN   1148   30.02    3.57  10.15   1.96     29238   17245      75019      974    15780
+   0   1000    cuda   256  16 UNKNOWN    990   30.01    4.91   9.00   1.62    201674  118657     518577     6720   107563
+   0   1000    cuda  2048  16 UNKNOWN    213   30.19   13.46   2.03   0.54    338705  198881     894111    11221   171827
+   0   1000    cuda  8192  16     OOM
+## decoder n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN    637   30.01    2.97   5.63  13.06      8599    8340      35616      287     9639
+   0   1000    cuda   256  16 UNKNOWN    386   30.03    1.03   3.50  20.56     42614   40700     176246     1419    45753
+   0   1000    cuda  2048  16     OOM
+## heuristic n=4000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   4000    cuda    32  16 UNKNOWN   1095   30.02    4.77   9.73   1.88     27213   16554     168750      907    24819
+   0   4000    cuda   256  16 UNKNOWN    845   30.04    7.32   7.94   1.39    166930  101265    1044570     5557   152071
+   0   4000    cuda  2048  16 UNKNOWN    191   30.08   13.65   1.86   0.35    272981  167092    1826922     9076   232435
+   0   4000    cuda  8192  16     OOM
+## decoder n=4000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s conflicts learned    props/s  confl/s    res/s
+   0   4000    cuda    32  16 UNKNOWN    662   30.00    3.16   5.67  12.83      6333    6280      64758      211    11224
+   0   4000    cuda   256  16 UNKNOWN    336   30.09    1.39   3.02  21.54     24146   23669     244851      802    39518
+   0   4000    cuda  2048  16     OOM
+finished

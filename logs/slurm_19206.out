@@ -1,0 +1,18 @@
+job 19206 on tujestpolin, code: /home/pswoboda/repo/neural_sat/snapshots/eval_h1
+NVIDIA GeForce RTX 5090, 32607 MiB
+## heuristic + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 9792 381
+  200 |        10/10 18506 0     10/10 72283 2796
+## /home/pswoboda/repo/neural_sat/runs/imit_large_mean.pt greedy + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 4164 224
+  200 |        10/10 18506 0     10/10 29728 1674
+## /home/pswoboda/repo/neural_sat/runs/hind_ft.pt greedy + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 3298 140
+  200 |        10/10 18506 0     10/10 27706 1118
+finished

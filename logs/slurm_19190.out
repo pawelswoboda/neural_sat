@@ -1,0 +1,6 @@
+job 19190 on tujestpolin, code: /home/pswoboda/repo/neural_sat/snapshots/prof_dec
+NVIDIA GeForce RTX 5090, 32607 MiB
+n=250 B=128: rounds 940 learned 62303 total 20.0s | decoder 15.2s = GNN 2.1 + trail features 2.6 + GRU cell 0.7 + rest of the loop, keys, ranks 9.7 | peak 1.7 GB
+n=1000 B=128: rounds 840 learned 44009 total 20.0s | decoder 14.3s = GNN 3.0 + trail features 5.7 + GRU cell 0.4 + rest of the loop, keys, ranks 5.3 | peak 3.2 GB
+n=1000 B=512: rounds 321 learned 67344 total 20.1s | decoder 16.3s = GNN 1.6 + trail features 11.9 + GRU cell 0.2 + rest of the loop, keys, ranks 2.6 | peak 14.9 GB
+finished

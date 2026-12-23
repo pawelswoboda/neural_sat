@@ -1,0 +1,17 @@
+/home/pswoboda/repo/neural_sat/scripts/train_imitation.py:83: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  tot["nll"] += float(loss)
+180 training and 20 validation formulas
+epoch   0  train nll 1.789 acc 0.303  val nll 1.755 acc 0.464  overlap teacher 0.031 student 0.030  (82s)
+epoch   1  train nll 1.574 acc 0.337  val nll 1.554 acc 0.233  overlap teacher 0.025 student 0.016  (80s)
+epoch   2  train nll 1.461 acc 0.380  val nll 1.403 acc 0.325  overlap teacher 0.030 student 0.019  (81s)
+epoch   3  train nll 1.390 acc 0.411  val nll 1.576 acc 0.459  overlap teacher 0.022 student 0.024  (81s)
+epoch   4  train nll 1.350 acc 0.422  val nll 1.366 acc 0.465  overlap teacher 0.028 student 0.026  (80s)
+epoch   5  train nll 1.317 acc 0.428  val nll 1.318 acc 0.377  overlap teacher 0.027 student 0.023  (79s)
+epoch   6  train nll 1.282 acc 0.443  val nll 1.276 acc 0.484  overlap teacher 0.035 student 0.033  (79s)
+epoch   7  train nll 1.258 acc 0.447  val nll 1.338 acc 0.403  overlap teacher 0.022 student 0.022  (80s)
+epoch   8  train nll 1.256 acc 0.452  val nll 1.271 acc 0.503  overlap teacher 0.026 student 0.025  (81s)
+epoch   9  train nll 1.248 acc 0.454  val nll 1.264 acc 0.463  overlap teacher 0.036 student 0.030  (80s)
+epoch  10  train nll 1.256 acc 0.448  val nll 1.339 acc 0.554  overlap teacher 0.029 student 0.036  (81s)
+epoch  11  train nll 1.234 acc 0.458  val nll 1.224 acc 0.460  overlap teacher 0.032 student 0.028  (81s)
+saved runs/imit.pt

@@ -1,0 +1,18 @@
+job 19207 on rema, code: /home/pswoboda/repo/neural_sat/snapshots/eval_h2
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+## heuristic + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 9792 381
+  200 |        10/10 18506 0     10/10 72283 2796
+## /home/pswoboda/repo/neural_sat/runs/hind_ft2.pt greedy + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 4755 188
+  200 |        10/10 18506 0     10/10 32684 1282
+## /home/pswoboda/repo/neural_sat/runs/hind_scratch2.pt greedy + cubes
+ size | per configuration: solved, median conflicts, median rounds (solved runs)
+      |              cadical                32:16
+  150 |         10/10 2839 0       10/10 5411 212
+  200 |        10/10 18506 0     10/10 31368 1218
+finished

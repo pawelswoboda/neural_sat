@@ -1,0 +1,25 @@
+job 18761 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+== CUDA differential + DB tests
+.....................................................                    [100%]
+53 passed in 232.04s (0:03:52)
+== reference suite, CUDA backend
+
+    def decide(self, trails, lits):
+        """Place a block of decisions. lits: [R, d] literals, -1 = padding; vars must be
+        unassigned and distinct per row. Decision i (among valid ones) gets level dl+1+i."""
+        valid = lits >= 0
+        rank = torch.cumsum(valid.long(), 1)
+>       b = trails[:, None].expand_as(lits)[valid]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: indices should be either on cpu or on the same device as the indexed tensor (cpu)
+
+nsat/engine.py:219: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_imitation.py::test_teacher_forcing_matches_sampling - Runti...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 60 passed in 16.69s
+== whole suite, torch backend
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+118 passed, 1 warning in 262.94s (0:04:22)

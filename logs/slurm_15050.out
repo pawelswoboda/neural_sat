@@ -1,0 +1,13 @@
+job 15050 on rema, code: /home/pswoboda/repo/neural_sat/snapshots/tests4
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+== reference suite, CUDA backend (NSAT_BACKEND=cuda)
+tests/test_engine.py:91: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_engine.py::test_random_uip_choice_stays_sound - RuntimeErro...
+1 failed, 54 passed in 34.53s
+== CUDA differential + DB tests
+.................................................                        [100%]
+49 passed in 260.23s (0:04:20)
+== whole suite, default (torch) backend
+................................                                         [100%]
+104 passed in 287.04s (0:04:47)

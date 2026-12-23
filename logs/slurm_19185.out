@@ -1,0 +1,34 @@
+job 19185 on rema, code: /home/pswoboda/repo/neural_sat/snapshots/scale_4070
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+## heuristic n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN   2198   20.01    3.48   1.19   3.95   0.70   1.13   0.04     56671   32739      93014     2833    25584
+   0    250    cuda   256  16 UNKNOWN   1427   20.02    5.90   0.91   2.31   5.69   0.81   0.47    295060  172659     492952    14738   130469
+   0    250    cuda  1024  16 UNKNOWN    403   20.10    8.26   0.31   0.66   9.31   0.31   1.65    332301  194111     551322    16529   142902
+   0    250    cuda  4096  16 UNKNOWN     96   20.42    9.69   0.12   0.16   9.92   0.21   6.37    311452  179566     517752    15256   126366
+   0    250    cuda 16384  16     OOM
+## decoder n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN    490   20.02    1.73   0.27  15.30   0.13   0.28   0.21      9223    7655      20151      461     7179
+   0    250    cuda   128  16 UNKNOWN    494   20.05    0.71   0.30  16.88   0.21   0.30   0.84     39485   31011      83230     1969    28554
+   0    250    cuda   512  16 UNKNOWN    277   20.06    0.70   0.19  17.57   0.39   0.20   3.40     90849   58343     159817     4530    52823
+## heuristic n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN   2201   20.01    4.96   1.78   3.70   0.80   1.32   0.14     56317   33197     216045     2815    45800
+   0   1000    cuda   256  16 UNKNOWN   1186   20.01    6.92   1.23   1.96   5.35   0.81   0.78    242042  142593     933449    12098   194590
+   0   1000    cuda  1024  16 UNKNOWN    340   20.09    8.54   0.46   0.58   9.09   0.33   1.78    273624  161044    1066736    13620   211959
+   0   1000    cuda  4096  16 UNKNOWN     87   20.01    9.29   0.16   0.15   9.81   0.29   6.66    264116  154457    1092081    13200   192121
+   0   1000    cuda 16384  16     OOM
+## decoder n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN    681   20.05    2.30   0.54  13.84   0.17   0.40   0.65      9154    8886      56759      457    15342
+   0   1000    cuda   128  16 UNKNOWN    523   20.03    1.25   0.48  15.97   0.23   0.33   1.96     28006   27085     174740     1398    46159
+   0   1000    cuda   512  16 UNKNOWN    201   20.11    0.73   0.21  17.90   0.31   0.15   8.86     44046   41715     269817     2190    67596
+## heuristic n=1000, 3 s
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN    121    3.00    1.52   0.09   0.28   0.03   0.08   0.01      2898    1706      77589      965    14121
+   0   1000    cuda   256  16 UNKNOWN    294    3.00    0.79   0.29   0.48   0.31   0.21   0.20     58567   34006    1519544    19512   299590
+   0   1000    cuda  1024  16 UNKNOWN    135    3.02    1.17   0.17   0.22   0.89   0.13   0.49    105263   61584    2813013    34844   522492
+   0   1000    cuda  4096  16 UNKNOWN     41    3.04    1.33   0.07   0.07   1.30   0.12   3.46    113312   65694    3256262    37269   511118
+   0   1000    cuda 16384  16 UNKNOWN     15    3.11    1.43   0.04   0.05   1.26   0.25   7.38    116925   61353    3665797    37544   436322
+finished

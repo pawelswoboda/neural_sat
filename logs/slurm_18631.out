@@ -1,0 +1,100 @@
+job 18631 on rema, code: /home/pswoboda/repo/neural_sat/snapshots/imit_large_mean
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+2361 training and 73 validation formulas
+  200/2361 formulas  nll 1.407 acc 0.553
+  400/2361 formulas  nll 1.251 acc 0.603
+  600/2361 formulas  nll 1.135 acc 0.641
+  800/2361 formulas  nll 1.068 acc 0.661
+  1000/2361 formulas  nll 1.014 acc 0.678
+  1200/2361 formulas  nll 0.970 acc 0.691
+  1400/2361 formulas  nll 0.944 acc 0.699
+  1600/2361 formulas  nll 0.922 acc 0.706
+  1800/2361 formulas  nll 0.904 acc 0.711
+  2000/2361 formulas  nll 0.888 acc 0.716
+  2200/2361 formulas  nll 0.874 acc 0.720
+epoch   0  train nll 0.862 acc 0.724  val nll 0.672 acc 0.814  overlap teacher 0.056 student 0.018  steps 35166 oom 0 mem 13.6G  (9307s)
+  200/2361 formulas  nll 0.701 acc 0.775
+  400/2361 formulas  nll 0.698 acc 0.781
+  600/2361 formulas  nll 0.695 acc 0.780
+  800/2361 formulas  nll 0.687 acc 0.782
+  1000/2361 formulas  nll 0.691 acc 0.781
+  1200/2361 formulas  nll 0.687 acc 0.783
+  1400/2361 formulas  nll 0.689 acc 0.783
+  1600/2361 formulas  nll 0.687 acc 0.784
+  1800/2361 formulas  nll 0.688 acc 0.783
+  2000/2361 formulas  nll 0.689 acc 0.783
+  2200/2361 formulas  nll 0.686 acc 0.783
+epoch   1  train nll 0.685 acc 0.783  val nll 0.652 acc 0.798  overlap teacher 0.059 student 0.020  steps 35186 oom 0 mem 13.7G  (9067s)
+  200/2361 formulas  nll 0.675 acc 0.783
+  400/2361 formulas  nll 0.668 acc 0.784
+  600/2361 formulas  nll 0.668 acc 0.785
+  800/2361 formulas  nll 0.662 acc 0.787
+  1000/2361 formulas  nll 0.660 acc 0.788
+  1200/2361 formulas  nll 0.660 acc 0.789
+  1400/2361 formulas  nll 0.659 acc 0.789
+  1600/2361 formulas  nll 0.657 acc 0.790
+  1800/2361 formulas  nll 0.657 acc 0.791
+  2000/2361 formulas  nll 0.656 acc 0.791
+  2200/2361 formulas  nll 0.656 acc 0.792
+epoch   2  train nll 0.655 acc 0.792  val nll 0.647 acc 0.808  overlap teacher 0.055 student 0.019  steps 35163 oom 0 mem 13.7G  (9062s)
+  200/2361 formulas  nll 0.643 acc 0.795
+  400/2361 formulas  nll 0.645 acc 0.795
+  600/2361 formulas  nll 0.644 acc 0.797
+  800/2361 formulas  nll 0.648 acc 0.797
+  1000/2361 formulas  nll 0.648 acc 0.797
+  1200/2361 formulas  nll 0.648 acc 0.796
+  1400/2361 formulas  nll 0.647 acc 0.797
+  1600/2361 formulas  nll 0.643 acc 0.798
+  1800/2361 formulas  nll 0.643 acc 0.798
+  2000/2361 formulas  nll 0.640 acc 0.799
+  2200/2361 formulas  nll 0.639 acc 0.799
+epoch   3  train nll 0.640 acc 0.799  val nll 0.627 acc 0.813  overlap teacher 0.059 student 0.020  steps 35180 oom 0 mem 13.7G  (9032s)
+  200/2361 formulas  nll 0.622 acc 0.805
+  400/2361 formulas  nll 0.626 acc 0.804
+  600/2361 formulas  nll 0.630 acc 0.803
+  800/2361 formulas  nll 0.629 acc 0.803
+  1000/2361 formulas  nll 0.631 acc 0.802
+  1200/2361 formulas  nll 0.628 acc 0.803
+  1400/2361 formulas  nll 0.627 acc 0.804
+  1600/2361 formulas  nll 0.630 acc 0.803
+  1800/2361 formulas  nll 0.630 acc 0.803
+  2000/2361 formulas  nll 0.630 acc 0.803
+  2200/2361 formulas  nll 0.631 acc 0.803
+epoch   4  train nll 0.628 acc 0.804  val nll 0.623 acc 0.838  overlap teacher 0.060 student 0.022  steps 35169 oom 0 mem 13.7G  (9047s)
+  200/2361 formulas  nll 0.625 acc 0.806
+  400/2361 formulas  nll 0.622 acc 0.805
+  600/2361 formulas  nll 0.615 acc 0.808
+  800/2361 formulas  nll 0.615 acc 0.808
+  1000/2361 formulas  nll 0.615 acc 0.808
+  1200/2361 formulas  nll 0.616 acc 0.808
+  1400/2361 formulas  nll 0.618 acc 0.808
+  1600/2361 formulas  nll 0.615 acc 0.809
+  1800/2361 formulas  nll 0.615 acc 0.809
+  2000/2361 formulas  nll 0.615 acc 0.809
+  2200/2361 formulas  nll 0.615 acc 0.809
+epoch   5  train nll 0.613 acc 0.809  val nll 0.604 acc 0.825  overlap teacher 0.059 student 0.020  steps 35206 oom 0 mem 13.7G  (9032s)
+  200/2361 formulas  nll 0.601 acc 0.813
+  400/2361 formulas  nll 0.609 acc 0.811
+  600/2361 formulas  nll 0.610 acc 0.811
+  800/2361 formulas  nll 0.612 acc 0.810
+  1000/2361 formulas  nll 0.609 acc 0.811
+  1200/2361 formulas  nll 0.609 acc 0.811
+  1400/2361 formulas  nll 0.609 acc 0.812
+  1600/2361 formulas  nll 0.609 acc 0.811
+  1800/2361 formulas  nll 0.612 acc 0.811
+  2000/2361 formulas  nll 0.613 acc 0.811
+  2200/2361 formulas  nll 0.612 acc 0.811
+epoch   6  train nll 0.612 acc 0.811  val nll 0.610 acc 0.801  overlap teacher 0.061 student 0.019  steps 35171 oom 0 mem 13.7G  (9038s)
+  200/2361 formulas  nll 0.616 acc 0.810
+  400/2361 formulas  nll 0.605 acc 0.815
+  600/2361 formulas  nll 0.604 acc 0.815
+  800/2361 formulas  nll 0.605 acc 0.814
+  1000/2361 formulas  nll 0.604 acc 0.814
+  1200/2361 formulas  nll 0.603 acc 0.814
+  1400/2361 formulas  nll 0.603 acc 0.814
+  1600/2361 formulas  nll 0.604 acc 0.814
+  1800/2361 formulas  nll 0.605 acc 0.814
+  2000/2361 formulas  nll 0.605 acc 0.814
+  2200/2361 formulas  nll 0.606 acc 0.814
+epoch   7  train nll 0.605 acc 0.814  val nll 0.589 acc 0.814  overlap teacher 0.064 student 0.019  steps 35181 oom 0 mem 13.7G  (9038s)
+saved /home/pswoboda/repo/neural_sat/runs/imit_large_mean.pt

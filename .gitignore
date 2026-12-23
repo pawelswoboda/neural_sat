@@ -1,0 +1,12 @@
+# environments, caches, build products
+.venv/
+__pycache__/
+.pytest_cache/
+tools/bin/
+# CaDiCaL is cloned and built by tools/build_cadical_trace.sh
+third_party/
+# data, checkpoints, frozen code copies of submitted jobs
+data/
+runs/*.pt
+runs/*.pt.*
+snapshots/

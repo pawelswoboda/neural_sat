@@ -1,0 +1,39 @@
+job 19186 on tujestpolin, code: /home/pswoboda/repo/neural_sat/snapshots/scale_5090
+NVIDIA GeForce RTX 5090, 32607 MiB
+## heuristic n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN   5152   20.00    6.34   2.16   3.07   0.83   1.05   0.12    133149   77494     219653     6657    60224
+   0    250    cuda   256  16 UNKNOWN   2370   20.00    7.67   1.36   1.50   5.69   0.70   0.93    490886  288932     821730    24538   216617
+   0    250    cuda  1024  16 UNKNOWN    639   20.00    8.69   0.47   0.44   9.23   0.34   3.28    528511  310703     884151    26421   228849
+   0    250    cuda  4096  16 UNKNOWN    146   20.09    9.22   0.17   0.11  10.13   0.25  12.71    477626  278430     800751    23770   198710
+   0    250    cuda 16384  16 UNKNOWN     34   20.50    9.68   0.09   0.03  10.25   0.40  25.37    424245  238844     721451    20691   159586
+   0    250    cuda 65536  16     OOM
+## decoder n=250
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0    250    cuda    32  16 UNKNOWN   1344   20.00    1.91   0.62  14.57   0.17   0.29   0.60     25104   22113      58897     1255    21042
+   0    250    cuda   128  16 UNKNOWN   1043   20.01    1.72   0.56  15.95   0.26   0.26   1.90     84517   69538     184720     4223    63651
+   0    250    cuda   512  16 UNKNOWN    512   20.02    1.42   0.32  16.83   0.59   0.19   8.07    172060  121852     318618     8593   108217
+   0    250    cuda  2048  16     OOM
+## heuristic n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN   3786   20.00    8.10   2.89   2.29   0.66   1.10   0.23     97135   57552     372170     4856    79627
+   0   1000    cuda   256  16 UNKNOWN   1794   20.02    9.43   2.03   1.09   4.61   0.75   0.87    367421  217228    1418329    18356   298116
+   0   1000    cuda  1024  16 UNKNOWN    524   20.02    9.23   0.73   0.36   8.66   0.36   1.77    425115  250752    1659522    21239   335407
+   0   1000    cuda  4096  16 UNKNOWN    128   20.19    8.84   0.24   0.10  10.51   0.30   6.67    398602  233830    1603899    19743   292983
+   0   1000    cuda 16384  16 UNKNOWN     34   20.32    8.79   0.12   0.03  10.74   0.58  26.20    363834  210362    1601677    17909   240708
+   0   1000    cuda 65536  16     OOM
+## decoder n=1000
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN   1489   20.01    4.08   1.15  11.66   0.19   0.42   1.43     19881   19392     124129      994    33773
+   0   1000    cuda   128  16 UNKNOWN    898   20.02    2.74   0.89  14.73   0.21   0.31   3.50     48560   47125     302462     2426    80877
+   0   1000    cuda   512  16 UNKNOWN    337   20.16    1.45   0.40  17.37   0.31   0.15  16.99     74020   70794     456018     3672   117148
+   0   1000    cuda  2048  16     OOM
+## heuristic n=1000, 3 s
+inst      n backend     B   d  status rounds     sec  prop_s   an_s  dec_s   bj_s  add_s  memGB conflicts learned    props/s  confl/s    res/s
+   0   1000    cuda    32  16 UNKNOWN    289    3.00    1.32   0.21   0.23   0.03   0.09   0.02      7187    4259     188129     2394    36834
+   0   1000    cuda   256  16 UNKNOWN    425    3.00    1.39   0.43   0.26   0.25   0.17   0.23     85758   50444    2239409    28542   451344
+   0   1000    cuda  1024  16 UNKNOWN    202    3.01    1.47   0.26   0.13   0.76   0.13   0.92    160292   94171    4237425    53249   816079
+   0   1000    cuda  4096  16 UNKNOWN     60    3.07    1.43   0.10   0.05   1.27   0.12   3.46    175396  102300    4855601    57188   811379
+   0   1000    cuda 16384  16 UNKNOWN     19    3.04    1.27   0.05   0.02   1.43   0.22  13.65    168209   92530    5251544    55385   679940
+   0   1000    cuda 65536  16     OOM
+finished

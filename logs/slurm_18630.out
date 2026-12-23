@@ -1,0 +1,14 @@
+job 18630 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+== heads 0 max_width 8
+epoch   0  train nll 3.394 acc 0.151  val nll 2.254 acc 0.395  overlap teacher 0.229 student 0.028  steps 307 oom 0 mem 0.4G  (60s)
+== heads 0 max_width 32
+epoch   0  train nll 3.317 acc 0.258  val nll 2.266 acc 0.159  overlap teacher 0.229 student 0.026  steps 307 oom 0 mem 6.3G  (67s)
+== heads 0 max_width 1000000
+epoch   0  train nll 2.695 acc 0.446  val nll 1.552 acc 0.756  overlap teacher 0.229 student 0.047  steps 307 oom 0 mem 13.0G  (84s)
+== heads 4 max_width 8
+epoch   0  train nll 3.451 acc 0.170  val nll 2.305 acc 0.118  overlap teacher 0.229 student 0.021  steps 307 oom 0 mem 1.0G  (60s)
+== heads 4 max_width 32
+epoch   0  train nll 3.720 acc 0.253  val nll 2.161 acc 0.171  overlap teacher 0.229 student 0.023  steps 263 oom 7 mem 15.3G  (78s)
+== heads 4 max_width 1000000
+epoch   0  train nll 3.533 acc 0.377  val nll 1.590 acc 0.280  overlap teacher 0.229 student 0.035  steps 175 oom 15 mem 14.7G  (60s)

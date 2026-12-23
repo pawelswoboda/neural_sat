@@ -1,0 +1,4 @@
+job 18768 on rema, code: /home/pswoboda/repo/neural_sat
+NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB
+== CUDA differential + DB tests
+slurmstepd-rema: error: *** JOB 18768 ON rema CANCELLED AT 2026-12-19T00:34:02 ***
