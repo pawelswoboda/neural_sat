@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural SAT solver setup</title>
+<meta name="claude:search" content="An illustrated explainer of a neural SAT solver: a batched CDCL engine with many parallel trails on a GPU, a formula graph neural network, a transformer block decoder that picks decisions, and its imitation and hindsight training. A long read with diagrams, tables of features and settings, and measured results on random 3-SAT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one reading column (about 68 characters) with a sticky contents rail on wide screens;
+   figures and tables may be wider than the text and scroll on their own */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #1a2330;
+  --muted: #5a6676;
+  --line: #d4d9e0;
+  --accent: #0a6a8a;
+  --mark: #b0520a;
+  --tint: #e8f1f5;
+  --display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba7b6; --line: #2d3642;
+    --accent: #5fc0de; --mark: #f0a55c; --tint: #1c2b35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba7b6; --line: #2d3642;
+  --accent: #5fc0de; --mark: #f0a55c; --tint: #1c2b35; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 32px 20px 80px; }
+@media (min-width: 980px) { .page { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; } }
+nav { font-size: 14px; }
+@media (min-width: 980px) { nav { position: sticky; top: 24px; align-self: start; } }
+nav p { margin: 0 0 8px; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--accent); text-decoration: underline; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { min-width: 0; }
+header h1 { font-family: var(--display); font-weight: 600; font-size: 38px; line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+header p { max-width: 68ch; color: var(--muted); margin: 0; }
+section { margin-top: 56px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; }
+p, ul, ol.steps { max-width: 68ch; }
+p { margin: 0 0 14px; }
+ul, ol.steps { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.term { font-weight: 600; }
+.note { border-left: 3px solid var(--mark); background: var(--surface); padding: 12px 16px; max-width: 68ch; margin: 18px 0; }
+.note strong { color: var(--mark); }
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 22px 0 0; }
+.glance div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.glance b { display: block; font-size: 15px; margin-bottom: 4px; color: var(--accent); }
+.glance span { font-size: 15px; color: var(--muted); }
+figure { margin: 22px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--body); }
+figcaption { font-size: 14.5px; color: var(--muted); margin-top: 10px; max-width: 76ch; }
+svg text { fill: currentColor; font-size: 12.5px; }
+svg .box { fill: none; stroke: currentColor; stroke-width: 1.3; }
+svg .soft { fill: var(--tint); stroke: currentColor; stroke-width: 1.3; }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .acc { stroke: var(--mark); }
+svg .accfill { fill: var(--mark); }
+svg .acct { fill: var(--mark); font-weight: 600; }
+svg .mut { fill: var(--muted); }
+svg .b { font-weight: 600; }
+.tablewrap { overflow-x: auto; margin: 18px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hi td { background: var(--tint); font-weight: 500; }
+.bars { display: grid; gap: 8px; margin: 18px 0 6px; max-width: 760px; }
+.bar { display: grid; grid-template-columns: minmax(150px, 250px) 1fr 70px; gap: 10px; align-items: center; font-size: 14.5px; }
+.bar i { display: block; height: 14px; background: var(--muted); border-radius: 2px; opacity: .55; }
+.bar.hi i { background: var(--accent); opacity: 1; }
+.bar b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.small { color: var(--muted); font-size: 14.5px; }
+@media (max-width: 520px) { .bar { grid-template-columns: 1fr 70px; } .bar i { grid-column: 1 / -1; order: 3; } header h1 { font-size: 30px; } }
+.files td:first-child { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+footer { margin-top: 56px; color: var(--muted); font-size: 14px; max-width: 68ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<nav aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#glance">At a glance</a></li>
+    <li><a href="#basics">SAT solving in five ideas</a></li>
+    <li><a href="#engine">The engine: many trails</a></li>
+    <li><a href="#gnn">The formula network</a></li>
+    <li><a href="#features">What a trail tells the network</a></li>
+    <li><a href="#decoder">The decoder</a></li>
+    <li><a href="#imitation">Training 1: imitation</a></li>
+    <li><a href="#hindsight">Training 2: hindsight</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#cost">Speed and memory</a></li>
+    <li><a href="#limits">Limits and open points</a></li>
+    <li><a href="#files">Where it lives in the code</a></li>
+  </ol>
+</nav>
+<main>
+<header>
+  <h1>Neural SAT solver setup</h1>
+  <p>How the solver, the network and the training fit together, as of 23 December 2026. Written to be read top to bottom without prior knowledge of the code.</p>
+</header>
+
+<section id="glance">
+  <h2>At a glance</h2>
+  <p>The project is a SAT solver that runs many searches side by side on one GPU and lets a neural network choose what each search tries next. Everything else in the solver is exact, classical machinery, so every answer is correct no matter how good or bad the network is. The network only affects how fast an answer is found.</p>
+  <div class="glance">
+    <div><b>Engine</b><span>Conflict-driven clause learning on 32 to about 1,000 parallel trails that share one pool of learned clauses.</span></div>
+    <div><b>Formula network</b><span>A graph neural network reads the formula once for all trails and gives every literal a 128-number description.</span></div>
+    <div><b>Decoder</b><span>A small transformer picks, for each trail, an ordered block of up to 16 decisions.</span></div>
+    <div><b>Training</b><span>Either imitate CaDiCaL, or learn from the solver's own runs with labels made in hindsight. Hindsight is the current best.</span></div>
+  </div>
+</section>
+
+<section id="basics">
+  <h2>SAT solving in five ideas</h2>
+  <p>A formula is a list of <span class="term">clauses</span>. A clause is an OR of <span class="term">literals</span>, and a literal is a variable or its negation, for example <code>x1 ∨ ¬x2 ∨ x3</code>. The task is to set every variable to true or false so that every clause contains at least one true literal, or to prove that no such setting exists.</p>
+  <ol class="steps">
+    <li><span class="term">Decide.</span> Guess a value for some variable.</li>
+    <li><span class="term">Propagate.</span> If all literals of a clause but one are false, the last one must be true. Setting it may force further literals, and so on.</li>
+    <li><span class="term">Conflict.</span> If all literals of some clause are false, the guesses so far cannot be extended to a solution.</li>
+    <li><span class="term">Learn.</span> Work out which guesses caused the conflict and write that down as a new clause, so the same mistake is never repeated.</li>
+    <li><span class="term">Jump back.</span> Undo the most recent guesses and continue. The learned clause immediately forces something new.</li>
+  </ol>
+  <p>This loop is called CDCL (conflict-driven clause learning). The list of current assignments, in the order they were made, is the <span class="term">trail</span>. Each guess opens a new <span class="term">decision level</span>; everything propagated after it belongs to that level.</p>
+  <p>Two measures appear throughout. <span class="term">Conflicts</span> counts how many dead ends were hit before the formula was solved. <span class="term">Rounds</span> counts how many times the whole loop ran, which is what matters for wall-clock time when many trails run in parallel.</p>
+</section>
+
+<section id="engine">
+  <h2>The engine: many trails at once</h2>
+  <p>The engine keeps <em>B</em> trails at the same time (32 in the experiments, up to about 1,000 usefully on one GPU today). Each trail is an independent search with its own assignments. All trails work on the same formula and share a single pool of clauses. When one trail learns a clause, every trail can use it from the next round on.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 240" role="img" aria-label="One round of the solver: propagate, then either analyse a conflict and learn a clause or let the decoder pick a block of decisions, then propagate again.">
+      <defs>
+        <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+        <marker id="ar1m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="accfill"/></marker>
+      </defs>
+      <rect class="soft" x="30" y="60" width="150" height="50" rx="6"/>
+      <text x="105" y="82" text-anchor="middle" class="b">Propagate</text>
+      <text x="105" y="99" text-anchor="middle" class="mut">all trails together</text>
+      <rect class="box" x="240" y="60" width="130" height="50" rx="25"/>
+      <text x="305" y="90" text-anchor="middle" class="b">Conflict?</text>
+      <rect class="box" x="440" y="60" width="310" height="50" rx="6"/>
+      <text x="595" y="82" text-anchor="middle" class="b">Analyse, learn a clause, jump back</text>
+      <text x="595" y="99" text-anchor="middle" class="mut">only the trails that hit a conflict</text>
+      <rect class="box acc" x="240" y="170" width="330" height="50" rx="6"/>
+      <text x="405" y="192" text-anchor="middle" class="acct">Decoder picks a block of up to 16 decisions</text>
+      <text x="405" y="209" text-anchor="middle" class="mut">only the trails without a conflict</text>
+      <rect class="soft" x="630" y="170" width="120" height="50" rx="6"/>
+      <text x="690" y="192" text-anchor="middle" class="b">Shared clauses</text>
+      <text x="690" y="209" text-anchor="middle" class="mut">original + learned</text>
+      <line class="ln" x1="180" y1="85" x2="238" y2="85" marker-end="url(#ar1)"/>
+      <line class="ln" x1="370" y1="85" x2="438" y2="85" marker-end="url(#ar1)"/>
+      <text x="404" y="78" text-anchor="middle">yes</text>
+      <line class="ln" x1="305" y1="110" x2="305" y2="168" marker-end="url(#ar1)"/>
+      <text x="315" y="143">no</text>
+      <line class="ln" x1="690" y1="110" x2="690" y2="168" marker-end="url(#ar1)"/>
+      <text x="700" y="143">adds</text>
+      <polyline class="ln" points="595,60 595,25 105,25 105,58" marker-end="url(#ar1)"/>
+      <text x="350" y="18" text-anchor="middle" class="mut">the learned clause forces something new</text>
+      <polyline class="ln acc" points="240,195 105,195 105,112" marker-end="url(#ar1m)"/>
+      <text x="172" y="188" text-anchor="middle" class="mut">place decisions</text>
+    </svg>
+    </div>
+    <figcaption>One round. The only step with a free choice is the highlighted one. Every other step is exact, so the network can make the search slow but never wrong.</figcaption>
+  </figure>
+
+  <h3>Block decisions</h3>
+  <p>A classical solver makes one decision, propagates, makes the next. On a GPU that would waste most of each round, so here a trail places a whole <span class="term">block</span> of up to 16 decisions at once and propagates them together.</p>
+  <p>To keep the usual conflict analysis valid, the decisions of a block are treated as if they had been made one after another. If a trail is at level 3 and receives the block <code>x7 = true, x23 = false, x4 = true</code>, these get levels 4, 5 and 6. A propagated literal gets the highest level among the literals that forced it. The order of the block therefore matters: on a conflict, the last decisions are undone first, the first ones last.</p>
+
+  <h3>Cubes: keeping the trails apart</h3>
+  <p>If all trails explored the same region they would duplicate work. In the experiments each trail is pinned to its own <span class="term">cube</span>: with 32 trails, the 5 most influential variables are fixed to a different true/false pattern in every trail, so the 32 trails split the search space into 32 disjoint parts.</p>
+</section>
+
+<section id="gnn">
+  <h2>The formula network</h2>
+  <p>Before any decision can be scored, the network needs a description of each literal that reflects its role in the formula. This comes from a graph neural network (GNN) that runs once for all trails together.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 270" role="img" aria-label="The formula as a graph: literal nodes on the left, clause nodes on the right, an edge wherever a literal occurs in a clause, and a link between each literal and its negation.">
+      <circle class="soft" cx="130" cy="40" r="16"/><text x="130" y="44" text-anchor="middle">x1</text>
+      <circle class="soft" cx="130" cy="84" r="16"/><text x="130" y="88" text-anchor="middle">¬x1</text>
+      <circle class="soft" cx="130" cy="138" r="16"/><text x="130" y="142" text-anchor="middle">x2</text>
+      <circle class="soft" cx="130" cy="182" r="16"/><text x="130" y="186" text-anchor="middle">¬x2</text>
+      <circle class="soft" cx="130" cy="236" r="16"/><text x="130" y="240" text-anchor="middle">x3</text>
+      <path class="ln acc" d="M114 44 C 88 50, 88 74, 114 80"/>
+      <path class="ln acc" d="M114 142 C 88 148, 88 172, 114 178"/>
+      <text x="20" y="66" class="acct">3</text><text x="34" y="66" class="mut">negation</text>
+      <rect class="box" x="330" y="45" width="150" height="34" rx="4"/><text x="405" y="67" text-anchor="middle">x1 ∨ ¬x2 ∨ x3</text>
+      <rect class="box" x="330" y="121" width="150" height="34" rx="4"/><text x="405" y="143" text-anchor="middle">¬x1 ∨ x2</text>
+      <rect class="box dash" x="330" y="197" width="150" height="34" rx="4"/><text x="405" y="219" text-anchor="middle">¬x2 ∨ x3 (learned)</text>
+      <line class="ln" x1="146" y1="41" x2="330" y2="56"/>
+      <line class="ln" x1="146" y1="180" x2="330" y2="64"/>
+      <line class="ln" x1="146" y1="232" x2="330" y2="72"/>
+      <line class="ln" x1="146" y1="86" x2="330" y2="132"/>
+      <line class="ln" x1="146" y1="138" x2="330" y2="140"/>
+      <line class="ln dash" x1="146" y1="184" x2="330" y2="208"/>
+      <line class="ln dash" x1="146" y1="236" x2="330" y2="220"/>
+      <text x="520" y="58" class="acct">1</text><text x="536" y="58">Each clause averages the</text><text x="536" y="75">messages of its literals.</text>
+      <text x="520" y="118" class="acct">2</text><text x="536" y="118">Each literal averages the</text><text x="536" y="135">messages of its clauses.</text>
+      <text x="520" y="178" class="acct">3</text><text x="536" y="178">Each literal also reads the</text><text x="536" y="195">state of its own negation.</text>
+      <text x="520" y="238" class="mut">Steps 1 to 3 are one layer.</text><text x="520" y="255" class="mut">The network has four.</text>
+    </svg>
+    </div>
+    <figcaption>Literals on the left, clauses on the right. Learned clauses (dashed) are part of the graph and are marked as learned. After four layers each literal's state reflects everything within four hops.</figcaption>
+  </figure>
+  <ul>
+    <li><span class="term">Starting state of a literal:</span> how often it occurs, counted separately for clauses of width 1, 2, 3 and 4 or more, and separately for original and learned clauses (8 numbers).</li>
+    <li><span class="term">Starting state of a clause:</span> its width and whether it was learned (3 numbers).</li>
+    <li><span class="term">Size:</span> every state is a vector of 128 numbers. Each of the 4 layers has its own weights. Updates are residual with layer normalisation.</li>
+    <li><span class="term">Output:</span> one 128-number vector per literal. It is the same for all trails; it describes the formula, not any trail's situation.</li>
+    <li><span class="term">When it runs:</span> during solving it is rerun every 8th decision call, because the clause pool keeps growing. Each rerun starts from the previous result.</li>
+  </ul>
+</section>
+
+<section id="features">
+  <h2>What a trail tells the network</h2>
+  <p>The GNN knows the formula but not what a particular trail has assigned. That information comes from ten numbers per trail and literal. All are computed exactly from the trail's state; none is learned.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>#</th><th>Feature</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>1–3</td><td>true, false, free</td><td>The literal's current value in this trail.</td></tr>
+      <tr><td>4</td><td>Residual Jeroslow-Wang score</td><td>How much the literal matters in what is left of the formula: each not-yet-satisfied clause containing it counts 2<sup>−(free literals)</sup>, so nearly forced clauses count most.</td></tr>
+      <tr><td>5</td><td>Open binaries</td><td>Number of unsatisfied clauses containing it with exactly two free literals, i.e. how much setting it false would propagate.</td></tr>
+      <tr><td>6</td><td>Phase match</td><td>Whether the value this variable had last time in this trail agrees with the literal.</td></tr>
+      <tr><td>7</td><td>Level</td><td>The variable's decision level relative to the trail's current level.</td></tr>
+      <tr><td>8</td><td>Fraction true</td><td>The share of all trails in which this literal is currently true.</td></tr>
+      <tr><td>9–10</td><td>Activity rank</td><td>Each trail keeps a classical activity score per variable, raised whenever the variable appears in a clause the trail learns. The network sees the variable's rank in that order, in two scalings.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Features 4 and 5 are the expensive ones. They currently read every literal of every clause for every trail, which is the main cost of a decoder call.</p>
+</section>
+
+<section id="decoder">
+  <h2>The decoder</h2>
+  <p>The decoder turns "the formula description plus this trail's situation" into an ordered block of up to 16 literals. Think of it as writing a short sentence, one literal per word, where each new word depends on the words already written.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 800 350" role="img" aria-label="The decoder for one trail: candidate cards on the left, a row of tokens at the bottom, a two-layer transformer in the middle that reads both, and a scoring step at the top that picks one card, which becomes the next token.">
+      <defs>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+        <marker id="ar3m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="accfill"/></marker>
+      </defs>
+      <text x="20" y="28" class="b">Candidate cards</text>
+      <text x="20" y="45" class="mut">512 literals of this trail</text>
+      <rect class="soft" x="20" y="60" width="150" height="26" rx="4"/><text x="95" y="78" text-anchor="middle">x7</text>
+      <rect class="soft" x="20" y="92" width="150" height="26" rx="4"/><text x="95" y="110" text-anchor="middle">¬x7</text>
+      <rect class="soft" x="20" y="124" width="150" height="26" rx="4"/><text x="95" y="142" text-anchor="middle">x23</text>
+      <rect class="soft" x="20" y="156" width="150" height="26" rx="4"/><text x="95" y="174" text-anchor="middle">¬x23</text>
+      <rect class="soft" x="20" y="188" width="150" height="26" rx="4"/><text x="95" y="206" text-anchor="middle">x4</text>
+      <text x="95" y="234" text-anchor="middle" class="mut">…</text>
+      <rect class="box" x="280" y="20" width="300" height="56" rx="6"/>
+      <text x="430" y="43" text-anchor="middle" class="b">Score every card against the query</text>
+      <text x="430" y="61" text-anchor="middle" class="mut">probabilities, then pick one literal</text>
+      <rect class="soft" x="280" y="130" width="300" height="66" rx="6"/>
+      <text x="430" y="158" text-anchor="middle" class="b">Transformer, 2 layers</text>
+      <text x="430" y="177" text-anchor="middle" class="mut">looks at the tokens so far and at all cards</text>
+      <rect class="box" x="250" y="270" width="110" height="46" rx="4"/><text x="305" y="290" text-anchor="middle" class="b">start</text><text x="305" y="306" text-anchor="middle" class="mut">trail summary</text>
+      <rect class="box" x="372" y="270" width="80" height="46" rx="4"/><text x="412" y="290" text-anchor="middle" class="b">x7</text><text x="412" y="306" text-anchor="middle" class="mut">pick 1</text>
+      <rect class="box" x="464" y="270" width="80" height="46" rx="4"/><text x="504" y="290" text-anchor="middle" class="b">¬x23</text><text x="504" y="306" text-anchor="middle" class="mut">pick 2</text>
+      <rect class="box acc dash" x="556" y="270" width="80" height="46" rx="4"/><text x="596" y="290" text-anchor="middle" class="acct">?</text><text x="596" y="306" text-anchor="middle" class="mut">pick 3</text>
+      <line class="ln" x1="305" y1="270" x2="360" y2="198" marker-end="url(#ar3)"/>
+      <line class="ln" x1="412" y1="270" x2="420" y2="198" marker-end="url(#ar3)"/>
+      <line class="ln" x1="504" y1="270" x2="480" y2="198" marker-end="url(#ar3)"/>
+      <text x="520" y="240" class="mut">reads its earlier picks</text>
+      <line class="ln" x1="170" y1="163" x2="278" y2="163" marker-end="url(#ar3)"/>
+      <text x="224" y="155" text-anchor="middle" class="mut">reads cards</text>
+      <line class="ln" x1="430" y1="130" x2="430" y2="78" marker-end="url(#ar3)"/>
+      <text x="440" y="108">query</text>
+      <polyline class="ln" points="170,73 225,73 225,48 278,48" marker-end="url(#ar3)"/>
+      <rect class="box" x="650" y="20" width="130" height="56" rx="6"/>
+      <text x="715" y="43" text-anchor="middle" class="b">Other trails</text>
+      <text x="715" y="61" text-anchor="middle" class="mut">their picks so far</text>
+      <line class="ln" x1="650" y1="40" x2="582" y2="40" marker-end="url(#ar3)"/>
+      <text x="616" y="32" text-anchor="middle" class="mut">penalty</text>
+      <polyline class="ln acc" points="580,62 615,62 615,110 700,110 700,293 638,293" marker-end="url(#ar3m)"/>
+      <text x="708" y="190" class="acct">the pick</text><text x="708" y="207" class="acct">becomes</text><text x="708" y="224" class="acct">the next</text><text x="708" y="241" class="acct">token</text>
+    </svg>
+    </div>
+    <figcaption>One step of the decoder for one trail, shown while choosing the third literal. The loop runs up to 16 times; all trails do it at the same moment.</figcaption>
+  </figure>
+
+  <h3>Step by step</h3>
+  <ol class="steps">
+    <li><span class="term">Shortlist.</span> A cheap score ranks the trail's unassigned variables. The best 256 are kept. Each in both polarities gives 512 candidate literals.</li>
+    <li><span class="term">Cards.</span> Each candidate gets a card: a 128-number vector computed from its GNN vector and its ten trail features. The cards are made once per block.</li>
+    <li><span class="term">Start token.</span> A summary of the trail becomes the first token: the average GNN vector of its true literals, the average over its free literals, how full the trail is, its level, and the trail's identity (its index written as 8 bits, which is also its cube).</li>
+    <li><span class="term">Read.</span> The transformer reads the tokens written so far (self-attention) and all cards (cross-attention). It has 2 layers and 4 attention heads.</li>
+    <li><span class="term">Pick.</span> Its output becomes a query. Every card is scored by how well it matches the query, plus the cheap score from step 1. The scores become probabilities and one literal is chosen: the most probable one when solving, a random draw when exploring in training.</li>
+    <li><span class="term">Coordinate.</span> Before the choice, a card's score is lowered if many other trails already picked that literal, or its opposite, earlier in this block. The strength of both penalties is learned.</li>
+    <li><span class="term">Append.</span> The chosen card becomes the next token, the chosen variable is removed from the candidates, and the loop returns to step 4.</li>
+    <li><span class="term">Stop.</span> From the second step on there is an extra option, "stop", which ends the block early.</li>
+  </ol>
+  <p>The whole model, GNN and decoder together, has 1.31 million parameters. The weights do not depend on the formula or the number of trails.</p>
+  <div class="note"><strong>Earlier version.</strong> Until 23 December the decoder kept one running summary vector, updated by a GRU cell after each pick, instead of a transformer reading all earlier picks. That version still exists as an option, and older checkpoints load as it.</div>
+</section>
+
+<section id="imitation">
+  <h2>Training 1: imitation of CaDiCaL</h2>
+  <p>The first training method shows the decoder what a strong classical solver would do in the same situation.</p>
+  <ul>
+    <li><span class="term">Teacher.</span> CaDiCaL is run 32 times on each formula, once per cube, so the 32 teacher runs differ in the same way the 32 trails should differ.</li>
+    <li><span class="term">Recording.</span> Every decision, backtrack and learned clause of each run is logged. The log is cut into blocks: the teacher's next decisions up to its first conflict (then the block ends with "stop"), or up to 16.</li>
+    <li><span class="term">Replay.</span> For training, the engine is put into the teacher's state: same decisions on the trail, the teacher's learned clauses in the pool. The decoder is then asked for a block.</li>
+    <li><span class="term">Loss.</span> The decoder is pushed to give the teacher's block high probability, literal by literal in the teacher's order. This is called teacher forcing.</li>
+    <li><span class="term">A shortcut in the inputs.</span> CaDiCaL chooses by its own internal activity order, which the formula does not reveal. So during imitation the activity-rank and saved-phase features are filled with the teacher's own values.</li>
+    <li><span class="term">Data and cost.</span> 2,000 random 3-SAT formulas with 200 to 1,000 variables and 434 graph-colouring formulas. Training took about 20 hours and ended with the decoder's top choice matching 81% of the teacher's decisions.</li>
+  </ul>
+</section>
+
+<section id="hindsight">
+  <h2>Training 2: hindsight on the solver's own runs</h2>
+  <p>The second method needs no teacher. The solver runs with its current decoder, and afterwards each visited state is labelled with the block that, looking back, would have been a good choice there.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 235" role="img" aria-label="Timeline of one trail: a stored state at some round, followed by the clauses the trail learns afterwards. The variables of those clauses, weighted by how soon and how short, become the target block for the stored state.">
+      <defs>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+        <marker id="ar4m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="accfill"/></marker>
+      </defs>
+      <line class="ln" x1="30" y1="100" x2="750" y2="100" marker-end="url(#ar4)"/>
+      <text x="750" y="88" text-anchor="end" class="mut">rounds of one trail</text>
+      <circle class="accfill" cx="120" cy="100" r="7"/>
+      <text x="120" y="76" text-anchor="middle" class="acct">stored state</text>
+      <rect class="soft" x="250" y="80" width="110" height="40" rx="4"/><text x="305" y="97" text-anchor="middle" class="b">clause 1</text><text x="305" y="113" text-anchor="middle" class="mut">weight 1 / width</text>
+      <rect class="soft" x="385" y="80" width="110" height="40" rx="4"/><text x="440" y="97" text-anchor="middle" class="b">clause 2</text><text x="440" y="113" text-anchor="middle" class="mut">0.7 / width</text>
+      <rect class="soft" x="520" y="80" width="110" height="40" rx="4"/><text x="575" y="97" text-anchor="middle" class="b">clause 3</text><text x="575" y="113" text-anchor="middle" class="mut">0.49 / width</text>
+      <text x="650" y="118" class="mut">… up to 8</text>
+      <path class="ln" d="M250 62 L250 52 L700 52 L700 62"/>
+      <text x="475" y="42" text-anchor="middle">clauses this trail learned after the state</text>
+      <line class="ln acc" x1="305" y1="122" x2="400" y2="168"/>
+      <line class="ln acc" x1="440" y1="122" x2="440" y2="168"/>
+      <line class="ln acc" x1="575" y1="122" x2="480" y2="168"/>
+      <rect class="box acc" x="290" y="170" width="300" height="50" rx="6"/>
+      <text x="440" y="191" text-anchor="middle" class="acct">target block: their free variables,</text>
+      <text x="440" y="208" text-anchor="middle" class="acct">with the values they had at the conflict</text>
+      <polyline class="ln acc" points="290,195 120,195 120,110" marker-end="url(#ar4m)"/>
+      <text x="205" y="187" text-anchor="middle" class="mut">label for</text>
+    </svg>
+    </div>
+    <figcaption>The label for a stored state is read off the trail's own future. No replay is needed, because the clause pool only grows: the pool at the time of the state is simply the first part of the final pool.</figcaption>
+  </figure>
+
+  <h3>How a label is made</h3>
+  <ol class="steps">
+    <li>Take the next 8 clauses this trail learned after the stored state.</li>
+    <li>Give each a weight: the nearest counts 1, the next 0.7, then 0.49, and so on, each divided by the clause's width. Soon and short counts most.</li>
+    <li>Add the weights up per variable and keep only variables that were still unassigned in the stored state.</li>
+    <li>The 16 heaviest variables, heaviest first, are the target block.</li>
+    <li>Each gets the value it had when those conflicts happened. If the run found a solution, each gets its value in the solution instead.</li>
+    <li>If fewer than 16 variables qualify, the block ends with "stop".</li>
+  </ol>
+  <p>The reasoning: the trail reached those conflicts only after some wandering. Deciding exactly those variables with exactly those values would have produced the conflicts, and the useful learned clauses, straight away.</p>
+
+  <h3>The training loop</h3>
+  <ol class="steps">
+    <li><span class="term">Solve.</span> Generate a fresh random 3-SAT formula with 100 to 250 variables. Run the solver on it with 32 trails for a random budget of 60 to 400 rounds. In 70% of episodes the current decoder decides (with random draws, for exploration), in 30% a classical heuristic does. Half the episodes use cubes.</li>
+    <li><span class="term">Store.</span> Every 4th round, store the state of all trails. Record every learned clause with its trail and round.</li>
+    <li><span class="term">Relabel.</span> After the episode, build the target block for every stored state as above.</li>
+    <li><span class="term">Train.</span> Take up to 24 of the stored states and do one gradient step on each: teacher forcing on the target block, through the decoder and the GNN (Adam, learning rate 0.0005, gradient norm clipped at 1).</li>
+    <li><span class="term">Check.</span> Every 100 episodes, solve 12 fixed held-out formulas and record conflicts and rounds. This, not the training loss, is the measure of progress.</li>
+  </ol>
+  <div class="note"><strong>Sequence or set.</strong> The target block can be scored as an exact sequence, or as a set where any remaining target literal counts as correct at each step. The set version looked more natural for hindsight labels but gave worse solvers in all three comparisons, so the sequence version is used.</div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p>Random 3-SAT at the hardest clause-to-variable ratio (4.26), 10 held-out formulas per size, 32 trails in cubes, blocks of 16. All configurations solved all formulas. Numbers are medians; conflicts are summed over the 32 trails. Lower is better.</p>
+  <div class="bars" aria-label="Median conflicts at 200 variables">
+    <div class="bar"><span>CaDiCaL, sequential</span><i style="width:25.6%"></i><b>18,506</b></div>
+    <div class="bar hi"><span>Hindsight, transformer</span><i style="width:29.4%"></i><b>21,255</b></div>
+    <div class="bar"><span>Hindsight, GRU</span><i style="width:36.3%"></i><b>26,253</b></div>
+    <div class="bar"><span>Imitation, then hindsight, GRU</span><i style="width:38.3%"></i><b>27,706</b></div>
+    <div class="bar"><span>Imitation, GRU</span><i style="width:41.1%"></i><b>29,728</b></div>
+    <div class="bar"><span>Classical heuristic</span><i style="width:100%"></i><b>72,283</b></div>
+  </div>
+  <p class="small">Median conflicts to solve at 200 variables.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Policy</th><th>Training</th><th class="num">Conflicts, 150 vars</th><th class="num">Conflicts, 200 vars</th><th class="num">Rounds, 150</th><th class="num">Rounds, 200</th></tr></thead>
+    <tbody>
+      <tr><td>CaDiCaL (sequential, inprocessing off)</td><td>none</td><td class="num">2,839</td><td class="num">18,506</td><td class="num">n/a</td><td class="num">n/a</td></tr>
+      <tr><td>Classical heuristic + cubes</td><td>none</td><td class="num">9,792</td><td class="num">72,283</td><td class="num">381</td><td class="num">2,796</td></tr>
+      <tr><td>GRU decoder</td><td>imitation, about 20 h</td><td class="num">4,164</td><td class="num">29,728</td><td class="num">224</td><td class="num">1,674</td></tr>
+      <tr><td>GRU decoder</td><td>imitation, then hindsight 2.5 h</td><td class="num">3,298</td><td class="num">27,706</td><td class="num">140</td><td class="num">1,118</td></tr>
+      <tr><td>GRU decoder</td><td>hindsight from scratch, 552 episodes</td><td class="num">3,910</td><td class="num">26,253</td><td class="num">170</td><td class="num">1,136</td></tr>
+      <tr class="hi"><td>Transformer decoder (current)</td><td>hindsight from scratch, 552 episodes</td><td class="num">3,870</td><td class="num">21,255</td><td class="num">197</td><td class="num">1,024</td></tr>
+      <tr><td>Transformer decoder</td><td>hindsight, set loss</td><td class="num">5,140</td><td class="num">31,098</td><td class="num">201</td><td class="num">1,202</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li>The network cuts the heuristic's conflicts by a factor of 2.5 to 3.4, with the same cubes on both sides.</li>
+    <li>Hindsight from scratch beats imitation without needing any teacher data. The GRU run took 25 minutes on an RTX 4090.</li>
+    <li>Each row is a single training run evaluated on 10 formulas. Differences of about 10% are within noise.</li>
+    <li>CaDiCaL is one sequential search; the other rows add up 32 trails. The comparison shows that 32 coordinated trails do about as much total work as one good sequential solver, not that they are faster on the clock.</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>Speed and memory</h2>
+  <p>Measured on an RTX 5090 with 32 GB, in 20-second runs.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Question</th><th>Classical heuristic</th><th>Decoder</th></tr></thead>
+    <tbody>
+      <tr><td>Where the time goes</td><td>About 90% in propagation and jumping back</td><td>70 to 87% in the decoder call, most of it features 4 and 5</td></tr>
+      <tr><td>Useful number of trails</td><td>About 1,000; throughput falls slightly beyond</td><td>Still rising at 512; memory is the limit</td></tr>
+      <tr><td>Throughput at 1,000 variables</td><td>21,239 conflicts/s at 1,024 trails</td><td>About 5,000 conflicts/s at 512 trails</td></tr>
+      <tr><td>Memory</td><td>About 1.6 MB per trail after 20 s; 26 GB at 16,384 trails</td><td>About 28 MB per trail at 1,000 variables; 2,048 trails do not fit</td></tr>
+      <tr><td>Time per decoder call</td><td>n/a</td><td>11 ms (250 variables, 32 trails); 46 ms (1,000 variables, 512 trails)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Two things drive both columns. The clause pool is never pruned, so every array of size trails × clauses keeps growing and propagation gets slower during a run (about 2.5 times slower after 20 seconds than in the first 3). And the two expensive trail features read the whole pool for every trail on every call.</p>
+</section>
+
+<section id="limits">
+  <h2>Limits and open points</h2>
+  <ul>
+    <li><span class="term">No clause deletion, no restarts.</span> Both are standard in classical solvers and are the precondition for more trails and longer runs.</li>
+    <li><span class="term">Expensive features.</span> Measurements show the two costly features could be computed from only the nearly forced clauses, reading 40 to 83 times fewer literals. This is proposed but not built.</li>
+    <li><span class="term">Only random 3-SAT so far for hindsight.</span> On graph-colouring formulas the imitation-trained decoder was worse than the heuristic, and hindsight has not been tested there.</li>
+    <li><span class="term">Small formulas.</span> Results are for 150 to 250 variables. Realistic instances with up to a million variables need a decoder whose cost does not depend on formula size, and a mode where the network guides a fast heuristic instead of making every decision.</li>
+    <li><span class="term">A mismatch between training and solving.</span> In training the GNN always starts fresh; in solving it continues from its previous result at each refresh.</li>
+    <li><span class="term">Conflicts, not seconds.</span> The comparison with CaDiCaL counts conflicts. A wall-clock comparison has not been made.</li>
+  </ul>
+</section>
+
+<section id="files">
+  <h2>Where it lives in the code</h2>
+  <div class="tablewrap">
+  <table class="files">
+    <thead><tr><th>File</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td>nsat/engine.py</td><td>The batched solver: propagation, block decisions, conflict analysis, jumping back.</td></tr>
+      <tr><td>nsat/cuda/kernels.cu</td><td>The same operations as fused GPU kernels; the PyTorch version is the reference they are tested against.</td></tr>
+      <tr><td>nsat/clausedb.py</td><td>The shared clause pool.</td></tr>
+      <tr><td>nsat/solver.py</td><td>The round loop.</td></tr>
+      <tr><td>nsat/gnn.py</td><td>The formula network and the ten trail features.</td></tr>
+      <tr><td>nsat/decide.py</td><td>The classical heuristic, the cube wrapper and the decoder.</td></tr>
+      <tr><td>nsat/teacher.py, nsat/imitate.py</td><td>CaDiCaL as teacher, replay of its states, imitation loss.</td></tr>
+      <tr><td>nsat/hindsight.py</td><td>Recording an episode, relabelling in hindsight, the loss on stored states.</td></tr>
+      <tr><td>scripts/train_hindsight.py</td><td>The hindsight training loop.</td></tr>
+      <tr><td>scripts/train_imitation.py</td><td>Imitation training.</td></tr>
+      <tr><td>scripts/eval_ckpts.sh, scripts/bench.py</td><td>Conflicts-to-solve comparison; throughput, time split and memory.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Repository: <a href="https://github.com/pawelswoboda/neural_sat">github.com/pawelswoboda/neural_sat</a>.</p>
+</section>
+
+<footer>All figures are from the experiment logs of 22 and 23 December 2026 in the repository's <code>logs/</code> folder.</footer>
+</main>
+</div>
+</body>
+</html>
