@@ -120,11 +120,15 @@ class FormulaGNN(nn.Module):
 N_TRAIL_FEAT = 8
 
 
-def trail_literal_features(eng, trails: torch.Tensor) -> torch.Tensor:
-    """Per (trail, literal) features [R, 2n, N_TRAIL_FEAT], all exact and cheap:
+def trail_literal_features(eng, trails: torch.Tensor, clause_feats: bool = True) -> torch.Tensor:
+    """Per (trail, literal) features [R, 2n, N_TRAIL_FEAT], all exact:
     true / false / free, Jeroslow-Wang on the trail's residual formula (open clauses weighted
     by 2^-#free), #open binary clauses (i.e. how much the literal propagates), saved phase,
-    normalised level of the variable, fraction of all trails in which the literal is true."""
+    normalised level of the variable, fraction of all trails in which the literal is true.
+
+    clause_feats=False leaves the two clause features at zero. They are the only ones that read
+    the clause DB (every literal occurrence, for every trail); without them the cost is
+    O(trails x variables), whatever the number of learned clauses."""
     db = eng.db
     R, n2, dev = trails.numel(), 2 * eng.n, eng.device
     a = eng.assign[trails].long()                                  # [R, n]
@@ -135,14 +139,17 @@ def trail_literal_features(eng, trails: torch.Tensor) -> torch.Tensor:
     is_false = ((al >= 0) & (al == sgn)).float()
     free = 1 - is_true - is_false
 
-    cl = torch.repeat_interleave(torch.arange(db.m, device=dev), db.width)
-    lt, lfree = is_true[:, db.lits], free[:, db.lits]              # [R, E]
-    sat = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lt) > 0
-    nfree = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lfree)
-    open_ = (~sat).float()
-    jw = open_ * torch.exp2(-nfree)                                # [R, m]
-    jw_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, jw[:, cl] * lfree)
-    bin_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, (open_ * (nfree == 2))[:, cl] * lfree)
+    if clause_feats:
+        cl = torch.repeat_interleave(torch.arange(db.m, device=dev), db.width)
+        lt, lfree = is_true[:, db.lits], free[:, db.lits]          # [R, E]
+        sat = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lt) > 0
+        nfree = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lfree)
+        open_ = (~sat).float()
+        jw = open_ * torch.exp2(-nfree)                            # [R, m]
+        jw_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, jw[:, cl] * lfree)
+        bin_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, (open_ * (nfree == 2))[:, cl] * lfree)
+    else:
+        jw_l = bin_l = torch.zeros((R, n2), device=dev)
 
     ph = eng.phase[trails].long()[:, lit_ar >> 1]
     ph_match = (ph == 1 - sgn).float()

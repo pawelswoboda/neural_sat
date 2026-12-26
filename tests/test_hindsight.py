@@ -118,3 +118,21 @@ def test_order_free_likelihood():
         k = int(n_t[i])
         perm[i, :k] = target[i, :k].flip(0)
     assert torch.allclose(lp(perm, stop, True)[0], a, atol=1e-4)
+
+
+def test_decoder_without_clause_features():
+    """clause_feats=False: the two clause features are zero, the others unchanged, and the
+    decoder decides and trains without them."""
+    from nsat.gnn import trail_literal_features
+    torch.manual_seed(0)
+    r, eng, policy, rec = _episode(5, every=3)
+    tr = torch.arange(eng.B)
+    full, lean = trail_literal_features(eng, tr), trail_literal_features(eng, tr, clause_feats=False)
+    assert float(full[..., 3:5].abs().sum()) > 0 and float(lean[..., 3:5].abs().sum()) == 0
+    keep = [0, 1, 2, 5, 6, 7]
+    assert torch.equal(full[..., keep], lean[..., keep])
+    pol = CausalDecoderPolicy(eng, dim=32, n_cand=eng.n, gnn_layers=2, clause_feats=False)
+    s, trails, target, stop = relabel(rec, eng, 6)[0]
+    loss, _ = hindsight_loss(pol, eng, s, trails, target, stop, order_free=False)
+    loss.backward()
+    assert torch.isfinite(loss) and pol.key.weight.grad is not None

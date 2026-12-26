@@ -200,12 +200,13 @@ class CausalDecoderPolicy(nn.Module):
                  max_d: int = 256, stop_action: bool = True, prior: Optional[HeuristicPolicy] = None,
                  gnn=None, gnn_layers: int = 3, gnn_heads: int = 0, refresh_every: int = 8, latent_dim: int = 8,
                  coordinate: bool = True, seed: int = 0, decoder: str = "transformer", dec_layers: int = 2,
-                 dec_heads: int = 4):
+                 dec_heads: int = 4, clause_feats: bool = True):
         super().__init__()
         from .gnn import N_TRAIL_FEAT, FormulaGNN
         self.dim, self.n_cand, self.tau, self.stop_action = dim, n_cand, tau, stop_action
         self.refresh_every, self.coordinate = refresh_every, coordinate
         self.latent_dim, self.seed = latent_dim, seed
+        self.clause_feats = clause_feats      # False: no residual Jeroslow-Wang / open-binary inputs
         self.gnn = gnn or FormulaGNN(dim, gnn_layers, gnn_heads)
         self.lit_score = nn.Sequential(nn.Linear(dim, dim), nn.ReLU(), nn.Linear(dim, 1))
         self.feat_score = nn.Linear(N_TRAIL_FEAT + 2, 1)          # + two channels of the activity rank
@@ -276,7 +277,7 @@ class CausalDecoderPolicy(nn.Module):
             self._calls += 1
             H = self._emb[0]                                      # [2n, D]
         R, n, dev = trails.numel(), eng.n, eng.device
-        F = trail_literal_features(eng, trails)                   # [R, 2n, Ft]
+        F = trail_literal_features(eng, trails, self.clause_feats)   # [R, 2n, Ft]
         # position of every variable among the trail's free variables in the order of the
         # activity tracker (0 = the variable VSIDS would decide next)
         act = self.prior.activity[trails].masked_fill(eng.assign[trails] >= 0, -math.inf)
