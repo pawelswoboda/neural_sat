@@ -106,7 +106,7 @@ def test_order_free_likelihood():
         with torch.no_grad():
             return policy.log_prob(view, trails, tg, st, order_free=free)
 
-    one = torch.where(torch.arange(6)[None] == 0, target, torch.full_like(target, -1))
+    one = torch.where(torch.arange(6, device=target.device)[None] == 0, target, torch.full_like(target, -1))
     st = torch.ones_like(stop)
     assert torch.allclose(lp(one, st, True)[0], lp(one, st, False)[0], atol=1e-4)
     a, na, _ = lp(target, stop, True)
