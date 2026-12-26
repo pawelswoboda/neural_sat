@@ -8,6 +8,8 @@ are added to the shared DB first, as they would be in the solver.
 """
 from __future__ import annotations
 
+import os
+
 import torch
 
 from .decide import CausalDecoderPolicy
@@ -134,6 +136,9 @@ def block_overlap(lits: torch.Tensor, n: int) -> float:
 def load_policy(path: str, eng) -> CausalDecoderPolicy:
     """Decoder from a checkpoint of scripts/train_imitation.py, bound to eng."""
     ck = torch.load(path, map_location=eng.device, weights_only=False)
-    policy = CausalDecoderPolicy(eng, **{"decoder": "gru", **ck["model_args"]})   # old checkpoints: GRU
+    args = {"decoder": "gru", **ck["model_args"]}                # old checkpoints: GRU
+    if os.environ.get("NSAT_NEAR_K"):                            # run a checkpoint with other clause features
+        args["near_k"] = int(os.environ["NSAT_NEAR_K"])
+    policy = CausalDecoderPolicy(eng, **args)
     policy.load_state_dict(ck["model"])
     return policy

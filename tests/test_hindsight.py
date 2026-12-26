@@ -136,3 +136,39 @@ def test_decoder_without_clause_features():
     loss, _ = hindsight_loss(pol, eng, s, trails, target, stop, order_free=False)
     loss.backward()
     assert torch.isfinite(loss) and pol.key.weight.grad is not None
+
+
+def test_near_unit_clause_features():
+    """near_k, checked at every decision of a run (where the engine's counters are exact for the
+    deciding trails): the counter-based sparse pass equals the dense pass restricted to the same
+    clauses, the open-binary count is exact, Jeroslow-Wang is a lower bound that reaches the
+    exact value when near_k covers every clause."""
+    import types
+    from nsat.decide import HeuristicPolicy
+    from nsat.gnn import trail_literal_features
+    seen = {"calls": 0, "learned": 0}
+
+    def fac(eng):
+        pol = HeuristicPolicy(eng)
+        inner = pol.decide
+
+        def decide(e, tr, d):
+            view = types.SimpleNamespace(db=e.db, B=e.B, n=e.n, device=e.device, assign=e.assign,
+                                         phase=e.phase, level=e.level, dl=e.dl)
+            full = trail_literal_features(e, tr)
+            for k in (2, 4):
+                sp, de = trail_literal_features(e, tr, near_k=k), trail_literal_features(view, tr, near_k=k)
+                assert torch.allclose(sp, de, atol=1e-5)
+                assert torch.allclose(sp[..., 4], full[..., 4], atol=1e-5)
+                assert bool((sp[..., 3] <= full[..., 3] + 1e-5).all())
+            assert torch.allclose(trail_literal_features(e, tr, near_k=int(e.db.width.max())), full, atol=1e-5)
+            seen["calls"] += 1
+            seen["learned"] = e.db.m - e.db.num_original
+            return inner(e, tr, d)
+
+        pol.decide = decide
+        return pol
+
+    n = 60
+    solve(n, random_ksat(n, int(4.26 * n), 3, seed=5), B=8, d=6, policy_factory=fac, max_rounds=60)
+    assert seen["calls"] > 20 and seen["learned"] > 20

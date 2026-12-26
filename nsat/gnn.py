@@ -11,6 +11,8 @@ from __future__ import annotations
 from typing import Optional, Tuple
 
 import torch
+
+from .ragged import expand
 import torch.nn as nn
 
 from .clausedb import ClauseDB
@@ -120,7 +122,7 @@ class FormulaGNN(nn.Module):
 N_TRAIL_FEAT = 8
 
 
-def trail_literal_features(eng, trails: torch.Tensor, clause_feats: bool = True) -> torch.Tensor:
+def trail_literal_features(eng, trails: torch.Tensor, clause_feats: bool = True, near_k: int = 0) -> torch.Tensor:
     """Per (trail, literal) features [R, 2n, N_TRAIL_FEAT], all exact:
     true / false / free, Jeroslow-Wang on the trail's residual formula (open clauses weighted
     by 2^-#free), #open binary clauses (i.e. how much the literal propagates), saved phase,
@@ -128,7 +130,14 @@ def trail_literal_features(eng, trails: torch.Tensor, clause_feats: bool = True)
 
     clause_feats=False leaves the two clause features at zero. They are the only ones that read
     the clause DB (every literal occurrence, for every trail); without them the cost is
-    O(trails x variables), whatever the number of learned clauses."""
+    O(trails x variables), whatever the number of learned clauses.
+
+    near_k > 0 computes them from the trail's near-unit clauses only: those with at most near_k
+    literals that are not false. A clause left out is open with more than near_k free literals,
+    so it would add less than 2^-near_k to Jeroslow-Wang; the open-binary count stays exact for
+    near_k >= 2. With the engine's false-literal counters (eng.fcnt) these clauses are found
+    without reading the DB and only their literals are read; an engine view without counters
+    (stored training states) gets the same values from a dense pass."""
     db = eng.db
     R, n2, dev = trails.numel(), 2 * eng.n, eng.device
     a = eng.assign[trails].long()                                  # [R, n]
@@ -139,12 +148,27 @@ def trail_literal_features(eng, trails: torch.Tensor, clause_feats: bool = True)
     is_false = ((al >= 0) & (al == sgn)).float()
     free = 1 - is_true - is_false
 
-    if clause_feats:
+    if clause_feats and near_k > 0 and getattr(eng, "fcnt", None) is not None:
+        r, c = (eng.fcnt[trails, : db.m] >= (db.width - near_k)[None]).nonzero(as_tuple=True)
+        seg, idx = expand(db.start[c], db.width[c])                # the literals of the (trail, clause) pairs
+        l, rr = db.lits[idx], r[seg]
+        lt, lfree = is_true[rr, l], free[rr, l]
+        sat = torch.zeros(r.numel(), device=dev).index_add_(0, seg, lt) > 0
+        nfree = torch.zeros(r.numel(), device=dev).index_add_(0, seg, lfree)
+        open_ = (~sat).float()
+        flat = rr * n2 + l
+        jw_l = torch.zeros(R * n2, device=dev).index_add_(0, flat, (open_ * torch.exp2(-nfree))[seg] * lfree)
+        bin_l = torch.zeros(R * n2, device=dev).index_add_(0, flat, (open_ * (nfree == 2))[seg] * lfree)
+        jw_l, bin_l = jw_l.view(R, n2), bin_l.view(R, n2)
+    elif clause_feats:
         cl = torch.repeat_interleave(torch.arange(db.m, device=dev), db.width)
         lt, lfree = is_true[:, db.lits], free[:, db.lits]          # [R, E]
         sat = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lt) > 0
         nfree = torch.zeros((R, db.m), device=dev).index_add_(1, cl, lfree)
         open_ = (~sat).float()
+        if near_k > 0:
+            nfalse = torch.zeros((R, db.m), device=dev).index_add_(1, cl, is_false[:, db.lits])
+            open_ = open_ * (nfalse >= (db.width - near_k)[None])
         jw = open_ * torch.exp2(-nfree)                            # [R, m]
         jw_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, jw[:, cl] * lfree)
         bin_l = torch.zeros((R, n2), device=dev).index_add_(1, db.lits, (open_ * (nfree == 2))[:, cl] * lfree)

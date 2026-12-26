@@ -49,6 +49,8 @@ p.add_argument("--gnn_layers", type=int, default=4)
 p.add_argument("--n_cand", type=int, default=256)
 p.add_argument("--decoder", choices=["transformer", "gru"], default="transformer")
 p.add_argument("--dec_layers", type=int, default=2)
+p.add_argument("--near_k", type=int, default=0,
+               help="> 0: clause features from clauses with at most this many non-false literals")
 p.add_argument("--no_clause_feats", action="store_true",
                help="decoder without the residual Jeroslow-Wang and open-binary features")
 p.add_argument("--eval_every", type=int, default=60)
@@ -82,7 +84,7 @@ class Greedy:
 
 
 model_args = dict(dim=args.dim, gnn_layers=args.gnn_layers, gnn_heads=0, n_cand=args.n_cand,
-                  decoder=args.decoder, dec_layers=args.dec_layers, clause_feats=not args.no_clause_feats)
+                  decoder=args.decoder, dec_layers=args.dec_layers, clause_feats=not args.no_clause_feats, near_k=args.near_k)
 state = None
 if args.init:
     ck = torch.load(args.init, map_location=dev, weights_only=False)
