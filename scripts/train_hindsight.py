@@ -49,8 +49,8 @@ p.add_argument("--gnn_layers", type=int, default=4)
 p.add_argument("--n_cand", type=int, default=256)
 p.add_argument("--decoder", choices=["transformer", "gru"], default="transformer")
 p.add_argument("--dec_layers", type=int, default=2)
-p.add_argument("--near_k", type=int, default=0,
-               help="> 0: clause features from clauses with at most this many non-false literals")
+p.add_argument("--near_k", type=int, default=4,
+               help="clause features from clauses with at most this many non-false literals (0: all clauses)")
 p.add_argument("--no_clause_feats", action="store_true",
                help="decoder without the residual Jeroslow-Wang and open-binary features")
 p.add_argument("--eval_every", type=int, default=60)

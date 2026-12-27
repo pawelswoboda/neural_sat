@@ -137,7 +137,7 @@ def load_policy(path: str, eng) -> CausalDecoderPolicy:
     """Decoder from a checkpoint of scripts/train_imitation.py, bound to eng."""
     ck = torch.load(path, map_location=eng.device, weights_only=False)
     args = {"decoder": "gru", **ck["model_args"]}                # old checkpoints: GRU
-    if os.environ.get("NSAT_NEAR_K"):                            # run a checkpoint with other clause features
+    if os.environ.get("NSAT_NEAR_K"):                            # other clause features (0: from all clauses)
         args["near_k"] = int(os.environ["NSAT_NEAR_K"])
     policy = CausalDecoderPolicy(eng, **args)
     policy.load_state_dict(ck["model"])

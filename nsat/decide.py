@@ -200,7 +200,7 @@ class CausalDecoderPolicy(nn.Module):
                  max_d: int = 256, stop_action: bool = True, prior: Optional[HeuristicPolicy] = None,
                  gnn=None, gnn_layers: int = 3, gnn_heads: int = 0, refresh_every: int = 8, latent_dim: int = 8,
                  coordinate: bool = True, seed: int = 0, decoder: str = "transformer", dec_layers: int = 2,
-                 dec_heads: int = 4, clause_feats: bool = True, near_k: int = 0):
+                 dec_heads: int = 4, clause_feats: bool = True, near_k: int = 4):
         super().__init__()
         from .gnn import N_TRAIL_FEAT, FormulaGNN
         self.dim, self.n_cand, self.tau, self.stop_action = dim, n_cand, tau, stop_action
